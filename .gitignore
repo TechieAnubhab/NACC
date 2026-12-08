@@ -1,0 +1,55 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Packaging / build / test caches
+*.egg-info/
+src/*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+*.log
+*.tmp
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/
+
+# Local data and generated experiment outputs
+/data/
+/external_datasets/
+DMSC_GLS_Datasets.zip
+/results/
+/weighted_datasets/
+*.csv
+*.npy
+*.npz
+*.pkl
+*.parquet
+
+# R artifacts
+.Rhistory
+.RData
+.Ruserdata
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

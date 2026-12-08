@@ -1,0 +1,12 @@
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+scikit-learn>=1.3
+matplotlib>=3.7
+seaborn>=0.12
+statsmodels>=0.14
+requests>=2.31
+rdata>=0.11
+psutil>=5.9
+pyarrow>=14.0
+pytest>=7.4
