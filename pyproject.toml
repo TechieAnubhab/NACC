@@ -4,11 +4,33 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nacc"
-version = "0.1.0"
-description = "Noise-Aware Consensus Clustering for high-dimensional gene-expression data"
+version = "0.2.0"
+description = "Noise-Aware Consensus Clustering (NACC 2.0): Dual-Manifold Diffused ESS Graph Consensus for high-dimensional omics and tabular cohorts"
 readme = "README.md"
 license = { file = "LICENSE" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
+authors = [
+    { name = "Anubhab", email = "208062875+TechieAnubhab@users.noreply.github.com" },
+]
+keywords = [
+    "clustering",
+    "consensus-clustering",
+    "bioinformatics",
+    "gene-expression",
+    "unsupervised-learning",
+    "high-dimensional-data",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "numpy>=1.24",
     "pandas>=2.0",
@@ -25,6 +47,11 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=7.4"]
+
+[project.urls]
+Homepage = "https://github.com/TechieAnubhab/NACC"
+Repository = "https://github.com/TechieAnubhab/NACC"
+Issues = "https://github.com/TechieAnubhab/NACC/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

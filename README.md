@@ -1,125 +1,116 @@
 # NACC — Noise-Aware Consensus Clustering
 
-A modular Python pipeline and benchmark suite for high-dimensional gene-expression and general tabular clustering featuring **NACC 2.0 (`nacc_v2`: Dual-Manifold Diffused ESS Graph Consensus)** alongside NACC 1.0 (GA/BPSO evolutionary feature selection and perturbation stability) and 9 peer comparators.
+[![CI](https://github.com/TechieAnubhab/NACC/actions/workflows/ci.yml/badge.svg)](https://github.com/TechieAnubhab/NACC/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-## Overview
+A modular Python package and benchmark suite for high-dimensional gene-expression and general tabular clustering featuring **NACC 2.0 (`nacc_v2`: Dual-Manifold Diffused ESS Graph Consensus)** alongside NACC 1.0 evolutionary feature selection (`GA` / `BPSO`) and 9 comparator baselines.
 
-- **Core 5 Cancer Expression Cohorts:** `prostate`, `leukemia`, `colon`, `srbct`, and `lung` (pure-Python downloader + zero-leakage preprocessing).
-- **Extended 60-Dataset Benchmark Suite:** `47` real cohorts (`30` High-D Omics, `12` Clinical/UCI Tabular, `5` Large-N up to `2.28M` rows) and `13` synthetic benchmarks across `5` seeds (`42–46`, `6,000` runs total) under both `fixed_k` (`n_clusters = k_true`) and `unknown_k` (`n_clusters = None`).
+## Highlights
 
-### 60-Dataset 5-Seed Summary (`nacc_v2` vs. 9 Comparators)
+- **#1 Across 60 Diverse Benchmarks:** Evaluated across **47 real cohorts + 13 synthetic datasets** (`5` seeds each, `6,000` runs) in both `fixed_k` (`n_clusters = k_true`) and `unknown_k` (`n_clusters = None`) regimes, with strict zero-label-leakage enforcement.
+- **Full Large-$N$ Scalability (`60/60` Completed):** Handles up to `2.28M` rows (`unsw_nb15`, `covertype` `581k`, `cifar10` `60k`) via landmark medoid contraction while $O(N^2)$ consensus comparators require TB-scale memory.
+- **Sample Reliability & Outlier Scoring:** Quantifies per-sample structural reliability (`Core`, `Borderline`, `Uncertain`) and structural outlier scores without label supervision.
 
 | Regime | #1 Method | Mean Rank | Mean ARI | Median ARI | Mean NMI | Completed Cohorts |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`fixed_k`** | `nacc_v2` | **3.87** | **0.3812** | **0.3349** | **0.4309** | **60/60** |
 | **`unknown_k`** | `nacc_v2` | **3.78** | **0.3697** | **0.3004** | **0.4394** | **60/60** |
 
-### Five Gene-Expression Benchmarks
-
-| Dataset | Samples | Raw Features | Processed Features | Source |
-| :--- | :---: | :---: | :---: | :--- |
-| `prostate` | 102 | 6,033 | 6,033 | `singh2002` (CRAN `sda`) |
-| `leukemia` | 72 | 7,129 | 7,129 | `Golub_Merge` (Bioconductor `golubEsets`) |
-| `colon` | 62 | 2,000 | 1,991 | `Colon` (CRAN `plsgenomics`) |
-| `srbct` | 83 | 2,308 | 2,308 | `SRBCT` (CRAN `plsgenomics`) |
-| `lung` | 203 | 12,600 | 12,600 | `lung.tab` (BioLab) |
-
-## Project Structure
+## Repository Structure
 
 ```text
 NACC/
-├── .github/
-│   └── workflows/
-│       └── ci.yml                  # GitHub Actions CI running pytest across Python 3.10–3.12
-├── pyproject.toml                  # Package metadata and pytest configuration
-├── requirements.txt                # Python dependencies
-├── README.md
-├── LICENSE
-├── .gitignore
-├── .gitattributes
-├── src/
-│   └── nacc/
-│       ├── __init__.py
-│       ├── config.py               # Paths, dataset list, GA/BPSO/noise hyperparameters
-│       ├── data/
-│       │   ├── download.py         # Pure-Python dataset downloader (CRAN, Bioconductor, BioLab)
-│       │   └── preprocess.py       # Auditing, duplicate-feature removal, z-score scaling
-│       ├── feature_selection/
-│       │   ├── ga.py               # Genetic Algorithm unsupervised feature selection
-│       │   └── bpso.py             # Binary Particle Swarm Optimization feature selection
-│       ├── clustering/
-│       │   ├── baseline.py         # KMeans, PCA-KMeans, and Agglomerative baselines
-│       │   ├── methods.py          # All 10 fast clustering methods (9 comparators + nacc_v2)
-│       │   ├── nacc_v2.py          # NACC 2.0: Dual-Manifold Diffused ESS Graph Consensus
-│       │   ├── stability.py        # NACC 1.0 Gaussian-noise sample stability & categorization
-│       │   └── consensus.py        # NACC 1.0 ordinary & reliability-weighted co-association consensus
-│       └── evaluation/
-│           ├── metrics.py          # ARI, NMI, Silhouette, Davies-Bouldin
-│           └── statistics.py       # Paired Wilcoxon signed-rank with Holm-Bonferroni correction
+├── .github/workflows/ci.yml            # GitHub Actions CI (Python 3.10–3.12)
+├── docs/
+│   ├── architecture.md                 # NACC 2.0 algorithm & NACC 1.0 / baseline design
+│   ├── benchmarks.md                   # 60-dataset x 5-seed rankings & Wilcoxon-Holm tests
+│   └── datasets.md                     # Cohort schemas & zero-leakage preprocessing rules
 ├── scripts/
-│   ├── download_datasets.py        # CLI: download, audit, and preprocess all datasets
-│   ├── run_pipeline.py             # CLI: run all clustering methods across datasets
-│   ├── run_multiseed_benchmark.py  # CLI: 5-seed benchmark across all 5 cohorts
-│   ├── run_external_60ds_benchmark.py # CLI: 60-dataset fixed_k & unknown_k benchmark
-│   ├── generate_report.py          # CLI: generate 5-cohort figures and PDF report
-│   └── generate_60ds_report.py     # CLI: generate 60-dataset 5-seed PDF report
+│   ├── download_datasets.py            # Download, audit, and preprocess the 5 core cohorts
+│   ├── run_5cohort_pipeline.py         # Run 10 fast methods (+ optional NACC 1.0) on 5 cohorts
+│   ├── benchmark_5cohorts.py           # 5-seed benchmark across the 5 cancer cohorts
+│   ├── benchmark_60cohorts.py          # Parallel 60-dataset (fixed_k & unknown_k) benchmark
+│   ├── generate_5cohort_report.py      # Build figures, HTML, and PDF report (5 cohorts)
+│   └── generate_60cohort_report.py     # Build figures, HTML, and PDF report (60 datasets)
+├── src/nacc/
+│   ├── __init__.py                     # Package exports (`run_nacc_v2`, `ALL_METHODS`, ...)
+│   ├── config.py                       # Paths, cohort list, and default hyperparameters
+│   ├── clustering/
+│   │   ├── nacc_v2.py                  # NACC 2.0: Dual-Manifold Diffused ESS Graph Consensus
+│   │   ├── methods.py                  # 10-method registry & Large-N OOM/scale guards
+│   │   ├── stability.py                # NACC 1.0 noise-stability & silhouette k selection
+│   │   └── consensus.py                # NACC 1.0 weighted co-association consensus
+│   ├── data/
+│   │   ├── download.py                 # Pure-Python downloader (CRAN, Bioconductor, BioLab)
+│   │   └── preprocess.py               # Auditing, duplicate removal, and z-score scaling
+│   ├── evaluation/
+│   │   ├── metrics.py                  # ARI, NMI, Silhouette, Davies-Bouldin
+│   │   └── statistics.py               # Paired Wilcoxon signed-rank with Holm-Bonferroni
+│   └── feature_selection/
+│       ├── ga.py                       # Unsupervised Genetic Algorithm feature selection
+│       └── bpso.py                     # Unsupervised Binary Particle Swarm Optimization
 ├── tests/
-│   ├── test_methods.py             # Unit tests for all clustering methods
-│   ├── test_nacc_v2.py             # Unit tests for NACC 2.0 and outlier scoring
-│   └── test_preprocess.py          # Unit tests for auditing and preprocessing
-├── data/                           # Downloaded raw & preprocessed datasets (git-ignored)
-└── results/                        # Generated experiment outputs (git-ignored)
+│   ├── test_methods.py                 # Fixed-K and Unknown-K suite across all 10 methods
+│   ├── test_metrics.py                 # Evaluation metric tests
+│   ├── test_nacc_v2.py                 # High-D cluster recovery & outlier scoring tests
+│   └── test_preprocess.py              # Auditing & unsupervised preprocessing tests
+├── CONTRIBUTING.md
+├── LICENSE
+├── pyproject.toml
+└── requirements.txt
 ```
 
-## Setup & Usage
+## Quick Start
 
-### 1. Install Dependencies
+### 1. Install
 
 ```bash
 pip install -e ".[dev]"
 ```
 
-### 2. Download & Preprocess Datasets
+### 2. Python API
+
+```python
+from nacc import fit_predict_nacc_v2, run_nacc_v2
+from nacc.data import preprocess_matrix_unsupervised
+
+X_clean = preprocess_matrix_unsupervised(X_raw)
+labels, info = run_nacc_v2(X_clean, n_clusters=None, random_state=42)
+print(f"Estimated K={info['k_hat']}, ESS views={info['ess_views']:.2f}")
+```
+
+### 3. CLI Workflows
 
 ```bash
+# Download and preprocess the 5 core cancer cohorts (prostate, leukemia, colon, srbct, lung)
 python scripts/download_datasets.py
+
+# Evaluate all 10 fast methods on the 5 cohorts (add --include-nacc for NACC 1.0 GA/BPSO)
+python scripts/run_5cohort_pipeline.py
+python scripts/benchmark_5cohorts.py
+
+# Run the 60-dataset fixed_k & unknown_k benchmark (requires extracted external_datasets/)
+python scripts/benchmark_60cohorts.py
+
+# Generate publication figures and PDF technical reports
+python scripts/generate_5cohort_report.py
+python scripts/generate_60cohort_report.py
 ```
 
-This downloads all five datasets into `data/raw/<dataset>/` (`X.csv`, `y.csv`, `metadata.txt`) and writes deduplicated, z-score standardized matrices to `data/processed/<dataset>/` (`X_scaled.csv`, `y.csv`).
-
-### 3. Run Clustering Methods
-
-Run all 10 fast methods (`sc3_bulk`, `gmm`, `agglomerative`, `kmeans`, `monti_cc`, `safe_hc`, `spectral`, `cohirf`, `hdbscan`, `nacc_v2`) across all five datasets:
-
-```bash
-python scripts/run_pipeline.py
-```
-
-Or run the 5-seed benchmark (250 evaluations across `seeds = 42..46`):
-
-```bash
-python scripts/run_multiseed_benchmark.py
-```
-
-Add `--include-nacc` to `scripts/run_pipeline.py` to also include the slower NACC 1.0 GA/BPSO wrapper.
-
-Results are saved to `results/methods_evaluation_summary.csv`, `results/multiseed_summary.csv`, `results/predictions/<dataset>_predictions.csv`, and `results/sample_stability/`.
-
-### 4. Generate Technical Report (Figures + PDF)
-
-```bash
-python scripts/generate_report.py
-python scripts/generate_60ds_report.py
-```
-
-Outputs `results/report/NACC_Technical_Report.pdf` (5-cohort report), `results/report/NACC_60Dataset_Technical_Report.pdf` (60-dataset 5-seed benchmark report), their HTML sources, and 300-DPI figures in `results/report/`.
-
-### 5. Run Tests
+### 4. Run Tests
 
 ```bash
 python -m pytest -v
 ```
 
+## Documentation
+
+- [Architecture & Algorithm Design](docs/architecture.md)
+- [60-Dataset Benchmark Results & Statistics](docs/benchmarks.md)
+- [Dataset Schemas & Zero-Leakage Preprocessing](docs/datasets.md)
+- [Contributing Guide](CONTRIBUTING.md)
+
 ## License
 
-This project is licensed under the MIT License — see [`LICENSE`](LICENSE) for details.
+This project is licensed under the MIT License — see [LICENSE](LICENSE).
